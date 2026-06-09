@@ -1,0 +1,726 @@
+{
+    "name":  "Расходники — Inbound (голос/текст → расход → витрина)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "combinator":  "and",
+                                                                                             "options":  {
+                                                                                                             "version":  2,
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "leftValue":  ""
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "c1",
+                                                                                                                    "leftValue":  "={{ $json.message \u0026\u0026 $json.message.voice ? $json.message.voice.file_id : \u0027\u0027 }}",
+                                                                                                                    "rightValue":  "",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "notEmpty",
+                                                                                                                                     "singleValue":  true
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "voice"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "combinator":  "and",
+                                                                                             "options":  {
+                                                                                                             "version":  2,
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "leftValue":  ""
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "c2",
+                                                                                                                    "leftValue":  "={{ $json.message \u0026\u0026 $json.message.text ? $json.message.text : \u0027\u0027 }}",
+                                                                                                                    "rightValue":  "",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "notEmpty",
+                                                                                                                                     "singleValue":  true
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "text"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+                                                         "fallbackOutput":  "extra",
+                                                         "renameFallbackOutput":  "unsupported"
+                                                     }
+                                     },
+                      "id":  "switch-input",
+                      "name":  "Switch — voice/text",
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       240,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "file",
+                                         "fileId":  "={{ $json.message.voice.file_id }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "id":  "get-voice-file",
+                      "name":  "Get voice file",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       480,
+                                       -176
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "a1",
+                                                                                     "name":  "text",
+                                                                                     "value":  "={{ $json.text }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set-text-voice",
+                      "name":  "Set text (voice)",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       960,
+                                       -176
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "a2",
+                                                                                     "name":  "text",
+                                                                                     "value":  "={{ $(\u0027Telegram Trigger\u0027).first().json.message.text }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set-text-text",
+                      "name":  "Set text (text)",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       480,
+                                       64
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $json.message.chat.id }}",
+                                         "text":  "🤷 Не понял формат. Пришли голосовое сообщение или текст с описанием расхода.",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false
+                                                              }
+                                     },
+                      "id":  "ack-unsupported",
+                      "name":  "Telegram — unsupported",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       480,
+                                       224
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "executeQuery",
+                                         "query":  "SELECT id, name, unit, current_stock, notion_page_id FROM portfolio_demo.materials ORDER BY id",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "pg-catalog",
+                      "name":  "PG — get catalog",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       1200,
+                                       -64
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const catalogRows = $input.all().map(i =\u003e i.json);\nconst trigger = $(\u0027Telegram Trigger\u0027).first().json;\nconst isVoice = !!(trigger.message \u0026\u0026 trigger.message.voice);\n\nlet text = \u0027\u0027;\nif (isVoice) {\n  try { text = $(\u0027Set text (voice)\u0027).first().json.text; } catch (e) { text = \u0027\u0027; }\n} else {\n  try { text = $(\u0027Set text (text)\u0027).first().json.text; } catch (e) { text = \u0027\u0027; }\n}\nif (!text) { text = (trigger.message \u0026\u0026 trigger.message.text) || \u0027\u0027; }\n\nconst chatId = trigger.message.chat.id;\nconst from = trigger.message.from || {};\nconst username = from.username || from.first_name || \u0027unknown\u0027;\n\n// The catalog is injected into the prompt so the model can map free speech to catalog ids.\nconst catalogLines = catalogRows.map(r =\u003e `${r.id}. ${r.name} ( ${r.unit})`).join(\u0027\\n\u0027);\n\n// Prompt text redacted for portfolio review - see README for the approach.\n// The user prompt injects the catalog and the staff message, and asks the model to\n// return an array of items by a strict schema: material_id (catalog id or null),\n// material_query, mode (\u0027consumed\u0027 | \u0027remaining\u0027), quantity, unit.\nconst prompt = [\n  \u0027[PROMPT REDACTED - see README]\u0027,\n  catalogLines, // catalog injected here\n  text          // staff message injected here\n].join(\u0027\\n\\n\u0027);\n\nreturn [{ json: { prompt, text, chat_id: chatId, username, catalog: catalogRows } }];"
+                                     },
+                      "id":  "prepare-prompt",
+                      "name":  "Prepare prompt",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1440,
+                                       -64
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-5.4-nano",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "lm-openrouter",
+                      "name":  "OpenRouter Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1600,
+                                       240
+                                   ],
+                      "credentials":  {
+                                          "openRouterApi":  {
+                                                                "id":  "",
+                                                                "name":  "OpenRouter account"
+                                                            }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.prompt }}",
+                                         "hasOutputParser":  true,
+                                         "options":  {
+                                                         "systemMessage":  "[PROMPT REDACTED - see README]"
+                                                     }
+                                     },
+                      "id":  "agent",
+                      "name":  "AI Agent — parse consumption",
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       1680,
+                                       -64
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const aiOut = $input.first().json;\nconst items = (aiOut.output \u0026\u0026 aiOut.output.items) || aiOut.items || [];\nconst catalog = $(\u0027Prepare prompt\u0027).first().json.catalog;\nconst chatId = $(\u0027Prepare prompt\u0027).first().json.chat_id;\nconst username = $(\u0027Prepare prompt\u0027).first().json.username;\nconst transcript = $(\u0027Prepare prompt\u0027).first().json.text;\nconst out = [];\nfor (const it of items) {\n  if (it.material_id == null) {\n    out.push({ json: { recognized: false, material_query: it.material_query || \u0027неизвестная позиция\u0027, ack_line: `⚠️ Не понял позицию: \"${it.material_query || \u0027n/a\u0027}\"`, chat_id: chatId } });\n    continue;\n  }\n  const mat = catalog.find(m =\u003e Number(m.id) === Number(it.material_id));\n  if (!mat) {\n    out.push({ json: { recognized: false, material_query: it.material_query || String(it.material_id), ack_line: `⚠️ id=${it.material_id} нет в каталоге`, chat_id: chatId } });\n    continue;\n  }\n  const cur = Number(mat.current_stock);\n  const qty = Number(it.quantity);\n  let newStock, delta;\n  if (it.mode === \u0027remaining\u0027) { newStock = qty; delta = +(cur - newStock).toFixed(2); }\n  else { newStock = Math.max(0, +(cur - qty).toFixed(2)); delta = qty; }\n  newStock = +newStock.toFixed(2);\n  out.push({ json: { recognized: true, material_id: Number(mat.id), material_name: mat.name, notion_page_id: mat.notion_page_id, unit: mat.unit, mode: it.mode || \u0027consumed\u0027, quantity: qty, previous_stock: cur, new_stock: newStock, delta: delta, transcript, reported_by: username, chat_id: chatId, ack_line: `✅ ${mat.name}: ${cur} → ${newStock} ${mat.unit} (${it.mode === \u0027remaining\u0027 ? \u0027остаток\u0027 : \u0027списано\u0027} ${delta})` } });\n}\nreturn out;"
+                                     },
+                      "id":  "expand",
+                      "name":  "Expand \u0026 compute",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1920,
+                                       -64
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "combinator":  "and",
+                                                            "options":  {
+                                                                            "version":  2,
+                                                                            "caseSensitive":  true,
+                                                                            "typeValidation":  "strict",
+                                                                            "leftValue":  ""
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "c3",
+                                                                                   "leftValue":  "={{ $json.recognized }}",
+                                                                                   "rightValue":  true,
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "if-recognized",
+                      "name":  "If recognized",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       2160,
+                                       -176
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "executeQuery",
+                                         "query":  "UPDATE portfolio_demo.materials SET current_stock = $1, updated_at = NOW() WHERE id = $2",
+                                         "options":  {
+                                                         "queryReplacement":  "={{ $json.new_stock }},{{ $json.material_id }}"
+                                                     }
+                                     },
+                      "id":  "pg-update-materials",
+                      "name":  "PG — update materials",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       2400,
+                                       -288
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "executeQuery",
+                                         "query":  "INSERT INTO portfolio_demo.consumption_log (material_id, quantity, mode, reported_by, voice_transcript) VALUES ($1, $2, $3, $4, $5)",
+                                         "options":  {
+                                                         "queryReplacement":  "={{ $json.material_id }},{{ $json.delta }},{{ $json.mode }},{{ $json.reported_by }},{{ $json.transcript }}"
+                                                     }
+                                     },
+                      "id":  "pg-insert-log",
+                      "name":  "PG — insert log",
+                      "type":  "n8n-nodes-base.postgres",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       2640,
+                                       -288
+                                   ],
+                      "credentials":  {
+                                          "postgres":  {
+                                                           "id":  "",
+                                                           "name":  "Postgres account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldsToAggregate":  {
+                                                                   "fieldToAggregate":  [
+                                                                                            {
+                                                                                                "fieldToAggregate":  "ack_line"
+                                                                                            }
+                                                                                        ]
+                                                               },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "aggregate-ack",
+                      "name":  "Aggregate ack lines",
+                      "type":  "n8n-nodes-base.aggregate",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2160,
+                                       112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "a3",
+                                                                                     "name":  "ack_text",
+                                                                                     "value":  "=📦 Принято:\n{{ $json.ack_line.join(\u0027\\n\u0027) }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "a4",
+                                                                                     "name":  "chat_id",
+                                                                                     "value":  "={{ $(\u0027Telegram Trigger\u0027).first().json.message.chat.id }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "set-ack-text",
+                      "name":  "Compose ack",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       2400,
+                                       112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $json.chat_id }}",
+                                         "text":  "={{ $json.ack_text }}",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false
+                                                              }
+                                     },
+                      "id":  "telegram-ack",
+                      "name":  "Telegram — ack",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       2640,
+                                       112
+                                   ],
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsonSchemaExample":  "{\n  \"items\": [\n    {\n      \"material_id\": 1,\n      \"material_query\": \"PLA фиолетовый\",\n      \"mode\": \"consumed\",\n      \"quantity\": 2,\n      \"unit\": \"катушка\"\n    }\n  ]\n}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1888,
+                                       240
+                                   ],
+                      "id":  "ea5d7516-9544-40ba-9966-7357092c718e",
+                      "name":  "Structured Output Parser"
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "audio",
+                                         "operation":  "transcribe",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.openAi",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       688,
+                                       -176
+                                   ],
+                      "id":  "2805614b-9fc7-4dca-b30a-1e92ce69b10d",
+                      "name":  "Transcribe a recording",
+                      "credentials":  {
+                                          "openAiApi":  {
+                                                            "id":  "",
+                                                            "name":  "OpenAI account"
+                                                        }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "databasePage",
+                                         "operation":  "update",
+                                         "pageId":  {
+                                                        "__rl":  true,
+                                                        "value":  "={{ $json.notion_page_id }}",
+                                                        "mode":  "id",
+                                                        "cachedResultName":  "={{ $json.material_name }}"
+                                                    },
+                                         "propertiesUi":  {
+                                                              "propertyValues":  [
+                                                                                     {
+                                                                                         "key":  "Current stock|number",
+                                                                                         "numberValue":  "={{ $json.new_stock }}"
+                                                                                     }
+                                                                                 ]
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "63074081-bb1d-46f6-9fab-c4ed197b2d8b",
+                      "name":  "Notion — update витрина1",
+                      "type":  "n8n-nodes-base.notion",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       2832,
+                                       -288
+                                   ],
+                      "credentials":  {
+                                          "notionApi":  {
+                                                            "id":  "",
+                                                            "name":  "Notion account"
+                                                        }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "updates":  [
+                                                         "message"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       0,
+                                       0
+                                   ],
+                      "id":  "c768e95b-24c7-4624-9b69-00614a626065",
+                      "name":  "Telegram Trigger",
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "",
+                                                              "name":  "Telegram account"
+                                                          }
+                                      }
+                  }
+              ],
+    "connections":  {
+                        "Switch — voice/text":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Get voice file",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ],
+                                                                 [
+                                                                     {
+                                                                         "node":  "Set text (text)",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ],
+                                                                 [
+                                                                     {
+                                                                         "node":  "Telegram — unsupported",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Get voice file":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Transcribe a recording",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Set text (voice)":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "PG — get catalog",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Set text (text)":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "PG — get catalog",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "PG — get catalog":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Prepare prompt",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Prepare prompt":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "AI Agent — parse consumption",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "OpenRouter Chat Model":  {
+                                                      "ai_languageModel":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "AI Agent — parse consumption",
+                                                                                       "type":  "ai_languageModel",
+                                                                                       "index":  0
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                  },
+                        "AI Agent — parse consumption":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "Expand \u0026 compute",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "Expand \u0026 compute":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "If recognized",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       },
+                                                                       {
+                                                                           "node":  "Aggregate ack lines",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "If recognized":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "PG — update materials",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               },
+                                                               {
+                                                                   "node":  "PG — insert log",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               },
+                                                               {
+                                                                   "node":  "Notion — update витрина1",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ],
+                                                           [
+
+                                                           ]
+                                                       ]
+                                          },
+                        "Aggregate ack lines":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Compose ack",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Compose ack":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Telegram — ack",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "AI Agent — parse consumption",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "Transcribe a recording":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Set text (voice)",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Telegram Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Switch — voice/text",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "saveDataErrorExecution":  "all",
+                     "saveDataSuccessExecution":  "all",
+                     "saveManualExecutions":  true,
+                     "saveExecutionProgress":  true,
+                     "callerPolicy":  "workflowsFromSameOwner",
+                     "availableInMCP":  false
+                 },
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             }
+}

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOpen" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="600" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="460" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Voice-driven inventory tracking — architecture</text>
+  <text x="460" y="52" text-anchor="middle" font-size="13" fill="#64748b">AI understands speech · deterministic code computes and decides</text>
+
+  <!-- Staff actor -->
+  <rect x="24" y="150" width="120" height="70" rx="10" fill="#faf5ff" stroke="#9333ea"/>
+  <text x="84" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#6b21a8">Staff</text>
+  <text x="84" y="202" text-anchor="middle" font-size="12" fill="#7e22ce">Telegram</text>
+
+  <!-- Inbound container -->
+  <rect x="180" y="80" width="400" height="300" rx="14" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="380" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Workflow 1 — Inbound  (runs per message)</text>
+  <text x="198" y="134" font-size="12.5" fill="#334155">1 · Telegram Trigger → Switch (voice / text / other)</text>
+  <text x="198" y="157" font-size="12.5" fill="#334155">2 · voice → Whisper STT       text → as-is</text>
+  <text x="198" y="180" font-size="12.5" fill="#334155">3 · PG: read materials catalog</text>
+  <text x="198" y="203" font-size="12.5" font-weight="600" fill="#b45309">4 · Build prompt (code) → AI Agent (OpenRouter)</text>
+  <text x="210" y="222" font-size="11.5" fill="#b45309">→ strict JSON: material_id | null, mode, qty, unit</text>
+  <text x="198" y="247" font-size="12.5" font-weight="600" fill="#15803d">5 · Expand &amp; compute (code): new stock on code</text>
+  <text x="198" y="273" font-size="12.5" fill="#334155">6 · if recognized → fan-out, 3 parallel writes:</text>
+  <text x="210" y="292" font-size="11.5" fill="#334155">PG UPDATE · PG INSERT log · Notion sync</text>
+  <text x="198" y="318" font-size="12.5" fill="#334155">7 · Aggregate → Telegram ack to staff</text>
+
+  <!-- PostgreSQL cylinder -->
+  <path d="M612,112 v80 a88,14 0 0 0 176,0 v-80" fill="#e0f2fe" stroke="#0284c7"/>
+  <ellipse cx="700" cy="112" rx="88" ry="14" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="700" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">PostgreSQL</text>
+  <text x="700" y="157" text-anchor="middle" font-size="12" fill="#0369a1">source of truth</text>
+  <text x="700" y="178" text-anchor="middle" font-size="10.5" fill="#0369a1">materials · consumption_log</text>
+
+  <!-- Notion box -->
+  <rect x="612" y="240" width="176" height="74" rx="10" fill="#f3f4f6" stroke="#6b7280"/>
+  <text x="700" y="263" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">Notion board</text>
+  <text x="700" y="281" text-anchor="middle" font-size="11.5" fill="#4b5563">read-only traffic light</text>
+  <circle cx="676" cy="298" r="6" fill="#16a34a"/>
+  <circle cx="700" cy="298" r="6" fill="#f59e0b"/>
+  <circle cx="724" cy="298" r="6" fill="#dc2626"/>
+
+  <!-- Watcher container -->
+  <rect x="180" y="410" width="400" height="160" rx="14" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="380" y="435" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Workflow 2 — Watcher  (scheduled)</text>
+  <text x="198" y="464" font-size="12.5" fill="#334155">1 · Schedule trigger</text>
+  <text x="198" y="487" font-size="12.5" fill="#334155">2 · PG: find low (current ≤ threshold, +1h anti-spam)</text>
+  <text x="198" y="510" font-size="12.5" font-weight="600" fill="#15803d">3 · Aggregate → Build card (code)</text>
+  <text x="198" y="533" font-size="12.5" fill="#334155">4 · Telegram alert → manager · PG UPDATE last_alert_at</text>
+
+  <!-- Manager actor -->
+  <rect x="612" y="474" width="176" height="62" rx="10" fill="#faf5ff" stroke="#9333ea"/>
+  <text x="700" y="500" text-anchor="middle" font-size="14" font-weight="600" fill="#6b21a8">Manager</text>
+  <text x="700" y="519" text-anchor="middle" font-size="12" fill="#7e22ce">Telegram</text>
+
+  <!-- Arrows -->
+  <!-- Staff -> Inbound -->
+  <line x1="144" y1="185" x2="178" y2="185" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <!-- Inbound -> PostgreSQL (writes) -->
+  <line x1="580" y1="150" x2="610" y2="140" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="575" y="143" text-anchor="end" font-size="10.5" fill="#475569">writes</text>
+  <!-- Inbound -> Notion (sync) -->
+  <line x1="580" y1="288" x2="610" y2="278" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="575" y="275" text-anchor="end" font-size="10.5" fill="#475569">sync</text>
+  <!-- PostgreSQL <-> Watcher (read + mark alerted): curved, routed around the Notion box -->
+  <path d="M580,445 C598,438 592,405 592,365 L592,255 C592,232 606,214 648,205" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5 4" marker-start="url(#arrowOpen)" marker-end="url(#arrowOpen)"/>
+  <text x="606" y="402" text-anchor="start" font-size="10.5" fill="#0369a1">PG read · update</text>
+  <!-- Watcher -> Manager (alert) -->
+  <line x1="580" y1="500" x2="610" y2="503" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="596" y="492" text-anchor="middle" font-size="10.5" fill="#475569">alert</text>
+
+  <!-- Legend -->
+  <rect x="24" y="572" width="13" height="13" rx="2" fill="#fde68a" stroke="#b45309"/>
+  <text x="43" y="583" font-size="11" fill="#334155">AI (LLM)</text>
+  <rect x="120" y="572" width="13" height="13" rx="2" fill="#bbf7d0" stroke="#15803d"/>
+  <text x="139" y="583" font-size="11" fill="#334155">deterministic code</text>
+  <rect x="280" y="572" width="13" height="13" rx="2" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="299" y="583" font-size="11" fill="#334155">PostgreSQL (truth)</text>
+  <rect x="440" y="572" width="13" height="13" rx="2" fill="#f3f4f6" stroke="#6b7280"/>
+  <text x="459" y="583" font-size="11" fill="#334155">Notion (read-only)</text>
+  <rect x="600" y="572" width="13" height="13" rx="2" fill="#faf5ff" stroke="#9333ea"/>
+  <text x="619" y="583" font-size="11" fill="#334155">people / Telegram</text>
+</svg>
